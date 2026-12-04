@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { Modal } from '../../components/common/Modal';
 import { Logo } from '../../components/common/Logo';
+import { RichQuestionText } from '../../components/common/RichQuestionText';
 import {
   Clock,
   CheckCircle2,
@@ -174,10 +175,8 @@ export const ExamPage = () => {
               </div>
 
               {/* Question Statement */}
-              <div>
-                <p className="text-sm sm:text-base text-slate-800 leading-relaxed font-normal whitespace-pre-line">
-                  {currentQuestion.questionText}
-                </p>
+              <div className="text-sm sm:text-base text-slate-800 leading-relaxed font-normal whitespace-pre-line">
+                <RichQuestionText text={currentQuestion.questionText} />
               </div>
 
               {/* Answer Choices A - E */}
@@ -208,7 +207,7 @@ export const ExamPage = () => {
                         {opt.key}
                       </span>
                       <span className="leading-relaxed flex-1 mt-0.5">
-                        {opt.text}
+                        <RichQuestionText text={opt.text} isOption />
                       </span>
                     </button>
                   );

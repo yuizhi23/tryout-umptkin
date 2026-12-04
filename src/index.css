@@ -37,3 +37,9 @@
   background-color: #0d9488;
   color: #ffffff;
 }
+
+/* Crisp Arabic & Quranic Uthmani Font Rendering */
+.font-arabic {
+  font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}

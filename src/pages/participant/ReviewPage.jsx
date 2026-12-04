@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { RichQuestionText } from '../../components/common/RichQuestionText';
 import {
   CheckCircle2,
   XCircle,
@@ -167,9 +168,9 @@ export const ReviewPage = () => {
                 </div>
 
                 {/* Question Text */}
-                <p className="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line font-normal">
-                  {q.questionText}
-                </p>
+                <div className="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line font-normal">
+                  <RichQuestionText text={q.questionText} />
+                </div>
 
                 {/* Options with Highlight */}
                 <div className="space-y-2 pt-1">
@@ -197,7 +198,9 @@ export const ReviewPage = () => {
                           <span className={`w-5 h-5 rounded-md flex items-center justify-center text-xs shrink-0 mt-0.5 ${badgeStyle}`}>
                             {opt.key}
                           </span>
-                          <span className="leading-relaxed mt-0.5">{opt.text}</span>
+                          <span className="leading-relaxed mt-0.5 flex-1">
+                            <RichQuestionText text={opt.text} isOption />
+                          </span>
                         </div>
 
                         {/* Status Label on Option */}
@@ -229,9 +232,9 @@ export const ReviewPage = () => {
                     <BookOpen className="w-3.5 h-3.5 text-teal-600" />
                     <span>Pembahasan & Analisis Soal:</span>
                   </div>
-                  <p className="text-slate-700 leading-relaxed whitespace-pre-line pl-5 font-normal">
-                    {q.explanation}
-                  </p>
+                  <div className="text-slate-700 leading-relaxed whitespace-pre-line pl-5 font-normal">
+                    <RichQuestionText text={q.explanation} />
+                  </div>
                 </div>
 
               </div>
