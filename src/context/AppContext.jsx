@@ -370,8 +370,10 @@ export const AppProvider = ({ children }) => {
       sub.score = sub.total > 0 ? Math.round((sub.correct / sub.total) * 100) : 0;
     });
 
-    // Total score 0-100 scale
+    // Total score 0-100 scale & passing grade check
     const totalScore = Math.round((correctCount / totalQuestions) * 1000) / 10; // e.g. 85.0
+    const passingScore = Number(pkg?.passingScore ?? 70);
+    const isPassed = totalScore >= passingScore;
     const accuracy = totalQuestions > 0 ? Math.round((correctCount / (totalQuestions - emptyCount || 1)) * 100) : 0;
 
     const nowStr = new Date().toLocaleString('id-ID', {
@@ -394,6 +396,8 @@ export const AppProvider = ({ children }) => {
       incorrectCount,
       emptyCount,
       score: totalScore,
+      passingScore,
+      isPassed,
       accuracy,
       subtestScores,
       answers: { ...activeExam.answers }
@@ -532,6 +536,7 @@ export const AppProvider = ({ children }) => {
       description: pkgData.description,
       questionCount: Number(pkgData.questionCount) || 20,
       durationMinutes: Number(pkgData.durationMinutes) || 30,
+      passingScore: Number(pkgData.passingScore ?? 70),
       price: Number(pkgData.price) || 0,
       isFree: Number(pkgData.price) === 0,
       badge: pkgData.badge || 'Reguler',

@@ -332,13 +332,18 @@ export const DashboardPage = () => {
                     <th className="py-3 pl-2">Paket Tryout</th>
                     <th className="py-3">Tanggal Selesai</th>
                     <th className="py-3 text-center">Skor Total</th>
+                    <th className="py-3 text-center">Status</th>
                     <th className="py-3 text-center">Benar / Salah</th>
                     <th className="py-3 text-center">Akurasi</th>
                     <th className="py-3 text-right pr-2">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {userHistory.map(hist => (
+                  {userHistory.map(hist => {
+                    const pkg = packages.find(p => p.id === hist.packageId);
+                    const passingScore = Number(hist.passingScore ?? pkg?.passingScore ?? 70);
+                    const isPassed = hist.isPassed ?? (hist.score >= passingScore);
+                    return (
                     <tr key={hist.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3.5 pl-2 font-semibold text-slate-900">
                         {hist.packageName}
@@ -349,6 +354,15 @@ export const DashboardPage = () => {
                       <td className="py-3.5 text-center">
                         <span className="font-mono font-bold text-sm text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                           {hist.score}
+                        </span>
+                      </td>
+                      <td className="py-3.5 text-center">
+                        <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full border ${
+                          isPassed
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border-rose-200'
+                        }`}>
+                          {isPassed ? 'LULUS' : 'TIDAK LULUS'}
                         </span>
                       </td>
                       <td className="py-3.5 text-center font-medium text-slate-600">
@@ -375,7 +389,8 @@ export const DashboardPage = () => {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

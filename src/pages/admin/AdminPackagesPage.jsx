@@ -35,6 +35,7 @@ export const AdminPackagesPage = () => {
     description: '',
     questionCount: 20,
     durationMinutes: 30,
+    passingScore: 70,
     price: 0,
     badge: 'Reguler',
     status: 'Aktif',
@@ -49,6 +50,7 @@ export const AdminPackagesPage = () => {
       description: '',
       questionCount: 20,
       durationMinutes: 30,
+      passingScore: 70,
       price: 0,
       badge: 'Reguler',
       status: 'Aktif',
@@ -65,6 +67,7 @@ export const AdminPackagesPage = () => {
       description: pkg.description,
       questionCount: pkg.questionCount,
       durationMinutes: pkg.durationMinutes,
+      passingScore: pkg.passingScore ?? 70,
       price: pkg.price,
       badge: pkg.badge || 'Reguler',
       status: pkg.status || 'Aktif',
@@ -80,6 +83,7 @@ export const AdminPackagesPage = () => {
       adminUpdatePackage({
         ...editingPackage,
         ...formData,
+        passingScore: Number(formData.passingScore ?? 70),
         isFree: Number(formData.price) === 0
       });
     } else {
@@ -192,8 +196,11 @@ export const AdminPackagesPage = () => {
                   </td>
 
                   <td className="py-4 text-center">
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-slate-700 block">
                       {pkg.questionCount} Soal • {pkg.durationMinutes} Menit
+                    </span>
+                    <span className="text-[10px] text-teal-700 font-semibold">
+                      Batas Lulus: {pkg.passingScore ?? 70}
                     </span>
                   </td>
 
@@ -280,7 +287,7 @@ export const AdminPackagesPage = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Jumlah Soal
@@ -289,7 +296,7 @@ export const AdminPackagesPage = () => {
                 type="number"
                 required
                 min={5}
-                max={100}
+                max={200}
                 value={formData.questionCount}
                 onChange={(e) => setFormData({ ...formData, questionCount: e.target.value })}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none"
@@ -307,6 +314,21 @@ export const AdminPackagesPage = () => {
                 max={180}
                 value={formData.durationMinutes}
                 onChange={(e) => setFormData({ ...formData, durationMinutes: e.target.value })}
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Batas Lulus (0-100)
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                max={100}
+                value={formData.passingScore}
+                onChange={(e) => setFormData({ ...formData, passingScore: e.target.value })}
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none"
               />
             </div>

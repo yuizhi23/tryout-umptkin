@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 export const ResultPage = () => {
-  const { examHistory, pageParams, currentUser, navigateTo } = useApp();
+  const { examHistory, packages, pageParams, currentUser, navigateTo } = useApp();
 
   const resultId = pageParams?.resultId;
   const result = examHistory.find(h => h.id === resultId) || examHistory[0];
@@ -47,15 +47,20 @@ export const ResultPage = () => {
   const highestSubtest = subtests[0];
   const lowestSubtest = subtests[subtests.length - 1];
 
+  // Passing status calculation
+  const pkg = packages?.find(p => p.id === result.packageId);
+  const passingScore = Number(result.passingScore ?? pkg?.passingScore ?? 70);
+  const isPassed = result.isPassed ?? (result.score >= passingScore);
+
   // Learning advice generator
   const getRecommendation = () => {
-    if (result.score >= 85) {
-      return 'Luar biasa! Skor Anda sudah sangat kompetitif untuk menembus program studi favorit di PTKIN pilihan pertama. Pertahankan konsistensi latihan dan pertegas kecepatan pengerjaan soal HOTS.';
+    if (isPassed && result.score >= 85) {
+      return 'Luar biasa! Anda dinyatakan LULUS dengan skor sangat kompetitif untuk menembus program studi favorit di PTKIN pilihan pertama. Pertahankan konsistensi latihan dan pertegas kecepatan pengerjaan soal HOTS.';
     }
-    if (result.score >= 70) {
-      return `Performa yang sangat baik. Tingkatkan fokus pada subtes ${lowestSubtest ? lowestSubtest[0] : 'terendah'} dengan mempelajari pola soal dan manajemen waktu agar peluang lolos semakin maksimal.`;
+    if (isPassed) {
+      return `Selamat, Anda dinyatakan LULUS melampaui batas nilai (${passingScore})! Tingkatkan fokus pada subtes ${lowestSubtest ? lowestSubtest[0] : 'terendah'} dengan mempelajari pola soal dan manajemen waktu agar skor semakin aman.`;
     }
-    return `Tetap semangat! Perbanyak latihan pada konsep dasar ${lowestSubtest ? lowestSubtest[0] : 'subtes terkait'}, pelajari pembahasan secara mendalam, dan coba ikuti simulasi tryout intensif berikutnya.`;
+    return `Anda belum memenuhi batas kelulusan (${passingScore}). Tetap semangat! Perbanyak latihan pada konsep dasar ${lowestSubtest ? lowestSubtest[0] : 'subtes terkait'}, pelajari pembahasan secara mendalam, dan ikuti simulasi tryout berikutnya.`;
   };
 
   return (
@@ -78,18 +83,40 @@ export const ResultPage = () => {
             </p>
 
             {/* Score Circle / Badge */}
-            <div className="py-2">
-              <div className="inline-flex flex-col items-center justify-center w-32 h-32 rounded-full bg-white/10 backdrop-blur-md border-4 border-teal-400/40 shadow-inner">
+            <div className="py-2 flex flex-col items-center gap-3">
+              <div className={`inline-flex flex-col items-center justify-center w-32 h-32 rounded-full bg-white/10 backdrop-blur-md border-4 shadow-inner ${
+                isPassed ? 'border-emerald-400/70' : 'border-rose-400/70'
+              }`}>
                 <span className="text-[10px] font-semibold text-teal-200 uppercase tracking-widest">Skor Akhir</span>
                 <span className="text-4xl font-extrabold text-white font-mono tracking-tight">
                   {result.score}
                 </span>
                 <span className="text-[10px] text-teal-300">Skala 0 - 100</span>
               </div>
+
+              {/* Status Lulus / Tidak Lulus Badge */}
+              <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold tracking-wide shadow-sm border ${
+                isPassed
+                  ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/50'
+                  : 'bg-rose-500/25 text-rose-200 border-rose-400/50'
+              }`}>
+                {isPassed ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                ) : (
+                  <XCircle className="w-4 h-4 text-rose-300 shrink-0" />
+                )}
+                <span>STATUS: {isPassed ? 'LULUS' : 'TIDAK LULUS'}</span>
+              </div>
+
+              <p className="text-[11px] text-teal-200/90">
+                Ambang Batas Kelulusan (Passing Grade): <strong className="text-white font-mono">{passingScore}</strong>
+              </p>
             </div>
 
             <p className="text-xs text-slate-200 max-w-md mx-auto leading-relaxed">
-              Selamat, {currentUser?.name || 'Peserta'}! Jawaban Anda telah dianalisis sesuai kunci jawaban resmi SSE UMPTKIN.
+              {isPassed
+                ? `Selamat, ${currentUser?.name || 'Peserta'}! Anda berhasil melampaui ambang batas kelulusan pada simulasi ini.`
+                : `Tetap semangat, ${currentUser?.name || 'Peserta'}! Skor Anda masih di bawah batas kelulusan (${passingScore}). Pelajari pembahasan di bawah untuk persiapan lebih matang.`}
             </p>
           </div>
         </div>

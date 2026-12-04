@@ -157,13 +157,18 @@ export const AdminResultsPage = () => {
                 <th className="py-3.5">Paket Tryout</th>
                 <th className="py-3.5">Waktu Selesai</th>
                 <th className="py-3.5 text-center">Skor Total</th>
+                <th className="py-3.5 text-center">Status Lulus</th>
                 <th className="py-3.5 text-center">B / S / K</th>
                 <th className="py-3.5 text-center">Akurasi</th>
                 <th className="py-3.5 pr-6 text-right">Detail</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {sorted.map((r, idx) => (
+              {sorted.map((r, idx) => {
+                const pkg = packages.find(p => p.id === r.packageId);
+                const passingScore = Number(r.passingScore ?? pkg?.passingScore ?? 70);
+                const isPassed = r.isPassed ?? (r.score >= passingScore);
+                return (
                 <tr key={idx} className="hover:bg-slate-50/70 transition-colors">
                   <td className="py-4 pl-6 font-bold text-slate-900">
                     {r.studentName}
@@ -183,6 +188,16 @@ export const AdminResultsPage = () => {
                     </span>
                   </td>
 
+                  <td className="py-4 text-center">
+                    <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full border ${
+                      isPassed
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200'
+                    }`}>
+                      {isPassed ? 'LULUS' : 'TIDAK LULUS'}
+                    </span>
+                  </td>
+
                   <td className="py-4 text-center text-slate-600 font-medium">
                     <span className="text-emerald-600 font-bold">{r.correctCount}</span> /{' '}
                     <span className="text-rose-500">{r.incorrectCount}</span> /{' '}
@@ -195,7 +210,7 @@ export const AdminResultsPage = () => {
 
                   <td className="py-4 pr-6 text-right">
                     <button
-                      onClick={() => setSelectedResult(r)}
+                      onClick={() => setSelectedResult({ ...r, isPassed, passingScore })}
                       className="p-1.5 rounded-lg text-teal-600 hover:text-teal-800 hover:bg-teal-50 transition-colors"
                       title="Lihat Rincian Subtes"
                     >
@@ -203,7 +218,8 @@ export const AdminResultsPage = () => {
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -223,6 +239,13 @@ export const AdminResultsPage = () => {
               <p className="text-slate-500 text-[11px] mt-0.5">{selectedResult.packageName}</p>
               <div className="mt-2 flex items-center justify-between text-xs">
                 <span>Skor Total: <strong className="font-mono text-teal-700 text-sm">{selectedResult.score}</strong></span>
+                <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+                  selectedResult.isPassed
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200'
+                }`}>
+                  {selectedResult.isPassed ? 'LULUS' : 'TIDAK LULUS'} (Batas: {selectedResult.passingScore})
+                </span>
                 <span>Akurasi: <strong className="text-slate-800">{selectedResult.accuracy}%</strong></span>
               </div>
             </div>
