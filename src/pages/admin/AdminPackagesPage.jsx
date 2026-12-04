@@ -185,7 +185,7 @@ export const AdminPackagesPage = () => {
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-slate-900">{pkg.name}</span>
                       {pkg.badge && (
-                        <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                           {pkg.badge}
                         </span>
                       )}
