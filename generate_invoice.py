@@ -6,381 +6,345 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 )
-from reportlab.pdfgen import canvas
 
 pdf_public_path = '/Users/yukiekiyoshi/Downloads/tryout/public/INVOICE_TRYOUT_UMPTKIN.pdf'
 pdf_workspace_path = '/Users/yukiekiyoshi/Downloads/tryout/INVOICE_TRYOUT_UMPTKIN.pdf'
+pdf_2027_public_path = '/Users/yukiekiyoshi/Downloads/tryout/public/INVOICE_TRYOUT_UMPTKIN_2027.pdf'
+pdf_2027_workspace_path = '/Users/yukiekiyoshi/Downloads/tryout/INVOICE_TRYOUT_UMPTKIN_2027.pdf'
 
 def build_invoice():
-    # Setup single page A4 invoice
     doc = SimpleDocTemplate(
         pdf_public_path,
         pagesize=A4,
-        leftMargin=38,
-        rightMargin=38,
-        topMargin=38,
-        bottomMargin=36
+        leftMargin=42,
+        rightMargin=42,
+        topMargin=42,
+        bottomMargin=38
     )
 
     styles = getSampleStyleSheet()
 
-    brand_name = ParagraphStyle(
-        'BrandName',
+    # Palette: Minimalist Modern Slate & Teal
+    dark_ink = colors.HexColor('#0F172A')
+    muted_ink = colors.HexColor('#64748B')
+    body_ink = colors.HexColor('#334155')
+    accent = colors.HexColor('#0F766E')
+    accent_soft = colors.HexColor('#F0FDFA')
+    surface = colors.HexColor('#F8FAFC')
+    border_col = colors.HexColor('#E2E8F0')
+
+    title_style = ParagraphStyle(
+        'InvTitle',
         parent=styles['Normal'],
         fontName='Helvetica-Bold',
-        fontSize=18,
-        leading=22,
-        textColor=colors.HexColor('#0F172A')
+        fontSize=24,
+        leading=28,
+        textColor=dark_ink,
+        spaceAfter=2
     )
 
-    invoice_badge = ParagraphStyle(
-        'InvoiceBadge',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=20,
-        leading=24,
-        alignment=2,
-        textColor=colors.HexColor('#0F766E')
-    )
-
-    meta_label = ParagraphStyle(
-        'MetaLabel',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=7.5,
-        leading=10.5,
-        textColor=colors.HexColor('#64748B')
-    )
-
-    meta_val = ParagraphStyle(
-        'MetaVal',
+    proj_style = ParagraphStyle(
+        'ProjSub',
         parent=styles['Normal'],
         fontName='Helvetica',
-        fontSize=8,
-        leading=11.5,
-        textColor=colors.HexColor('#1E293B')
+        fontSize=9.5,
+        leading=13,
+        textColor=accent
     )
 
-    meta_val_bold = ParagraphStyle(
-        'MetaValBold',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=8,
-        leading=11.5,
-        textColor=colors.HexColor('#0F172A')
-    )
-
-    th_style = ParagraphStyle(
-        'TH',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=7.5,
-        leading=9.5,
-        textColor=colors.white
-    )
-
-    th_center = ParagraphStyle(
-        'THC',
-        parent=th_style,
-        alignment=1
-    )
-
-    th_right = ParagraphStyle(
-        'THR',
-        parent=th_style,
-        alignment=2
-    )
-
-    tb_bold = ParagraphStyle(
-        'TBB',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=7.5,
-        leading=10.5,
-        textColor=colors.HexColor('#0F172A')
-    )
-
-    tb_desc = ParagraphStyle(
-        'TBD',
+    meta_right = ParagraphStyle(
+        'MetaRight',
         parent=styles['Normal'],
         fontName='Helvetica',
-        fontSize=7,
-        leading=9.5,
-        textColor=colors.HexColor('#475569')
-    )
-
-    tb_center = ParagraphStyle(
-        'TBC',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=7.5,
-        leading=10,
-        alignment=1,
-        textColor=colors.HexColor('#1E293B')
-    )
-
-    tb_right = ParagraphStyle(
-        'TBR',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=7.5,
-        leading=10,
-        alignment=2,
-        textColor=colors.HexColor('#1E293B')
-    )
-
-    tb_right_bold = ParagraphStyle(
-        'TBRB',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=8,
-        leading=11,
-        alignment=2,
-        textColor=colors.HexColor('#0F766E')
-    )
-
-    total_label = ParagraphStyle(
-        'TotalLabel',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
         fontSize=8.5,
-        leading=11.5,
+        leading=13,
         alignment=2,
-        textColor=colors.HexColor('#0F172A')
+        textColor=body_ink
     )
 
-    total_val = ParagraphStyle(
-        'TotalVal',
+    section_label = ParagraphStyle(
+        'SecLabel',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=7.5,
+        leading=10,
+        textColor=muted_ink,
+        spaceAfter=3
+    )
+
+    section_heading = ParagraphStyle(
+        'SecHeading',
         parent=styles['Normal'],
         fontName='Helvetica-Bold',
         fontSize=9.5,
-        leading=12.5,
-        alignment=2,
-        textColor=colors.HexColor('#0F766E')
+        leading=13,
+        textColor=dark_ink,
+        spaceAfter=5
     )
 
-    note_body = ParagraphStyle(
-        'NoteBody',
+    party_name = ParagraphStyle(
+        'PartyName',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=10,
+        leading=14,
+        textColor=dark_ink
+    )
+
+    party_sub = ParagraphStyle(
+        'PartySub',
         parent=styles['Normal'],
         fontName='Helvetica',
-        fontSize=7.5,
-        leading=10.5,
-        textColor=colors.HexColor('#475569')
+        fontSize=8.5,
+        leading=12,
+        textColor=muted_ink
+    )
+
+    th_left = ParagraphStyle(
+        'THL',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=8,
+        leading=10,
+        textColor=colors.white
+    )
+
+    th_center = ParagraphStyle('THC', parent=th_left, alignment=1)
+    th_right = ParagraphStyle('THR', parent=th_left, alignment=2)
+
+    td_bold = ParagraphStyle(
+        'TDB',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=8.5,
+        leading=12,
+        textColor=dark_ink
+    )
+
+    td_text = ParagraphStyle(
+        'TDT',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=8,
+        leading=11.5,
+        textColor=body_ink
+    )
+
+    td_center = ParagraphStyle('TDC', parent=td_text, alignment=1)
+    td_right = ParagraphStyle('TDR', parent=td_bold, alignment=2)
+
+    total_lbl = ParagraphStyle(
+        'TotalLbl',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=9.5,
+        leading=13,
+        alignment=2,
+        textColor=dark_ink
+    )
+
+    total_amt = ParagraphStyle(
+        'TotalAmt',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=12.5,
+        leading=15,
+        alignment=2,
+        textColor=accent
+    )
+
+    note_style = ParagraphStyle(
+        'NoteStyle',
+        parent=styles['Normal'],
+        fontName='Helvetica',
+        fontSize=8,
+        leading=12,
+        textColor=body_ink
     )
 
     story = []
 
-    # 1. Header (Yukie Kiyoshi & INVOICE)
+    # 1. TOP HEADER (Minimalist Modern)
     header_data = [
         [
-            Paragraph('<b>YUKIE KIYOSHI</b><br/><font color="#0F766E" size="9.5">Web Development &amp; IT Services</font>', brand_name),
-            Paragraph('<b>INVOICE TAGIHAN</b><br/><font size="8" color="#64748B">SKEMA TERMIN (50% / 50%)</font>', invoice_badge)
+            Paragraph('INVOICE', title_style),
+            Paragraph(
+                'No. Invoice: <b>INV/2026/XII/UMPTKIN-001</b><br/>'
+                'Tanggal Invoice: <b>6 Desember 2026</b><br/>'
+                'Status Pembayaran: <font color="#B45309"><b>Menunggu Pembayaran DP 50%</b></font>',
+                meta_right
+            )
+        ],
+        [
+            Paragraph('Proyek Pengembangan Website Tryout UMPTKIN 2027', proj_style),
+            Paragraph('', meta_right)
         ]
     ]
-    t_header = Table(header_data, colWidths=[310, 209])
+    t_header = Table(header_data, colWidths=[275, 236])
     t_header.setStyle(TableStyle([
         ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 0),
         ('TOPPADDING', (0,0), (-1,-1), 0),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 2),
+        ('LEFTPADDING', (0,0), (-1,-1), 0),
+        ('RIGHTPADDING', (0,0), (-1,-1), 0),
     ]))
     story.append(t_header)
-    story.append(Spacer(1, 6))
-    story.append(HRFlowable(width='100%', thickness=2, color=colors.HexColor('#0D9488'), spaceAfter=10))
+    story.append(Spacer(1, 10))
+    story.append(HRFlowable(width='100%', thickness=1.5, color=accent, spaceAfter=14))
 
-    # 2. Invoice Meta & Client Info
-    info_data = [
+    # 2. IDENTITAS PENYEDIA JASA & KLIEN
+    parties_data = [
         [
-            Paragraph('DITUJUKAN KEPADA (KLIEN):', meta_label),
-            Paragraph('NOMOR INVOICE:', meta_label),
-            Paragraph('INV/2026/XI/TRYOUT-001', meta_val_bold)
+            Paragraph('PENYEDIA JASA', section_label),
+            Paragraph('DITUJUKAN KEPADA (KLIEN)', section_label)
         ],
         [
-            Paragraph('<b>Lenny Agustin, S. Pd.</b>', meta_val_bold),
-            Paragraph('TANGGAL TERBIT:', meta_label),
-            Paragraph('27 November 2026', meta_val)
+            Paragraph('Yukie Kiyoshi', party_name),
+            Paragraph('Lenny Agustin, S. Pd.', party_name)
         ],
         [
-            Paragraph('Pengelola Program Bimbingan &amp; Tryout UMPTKIN', meta_val),
-            Paragraph('PENGEMBANG:', meta_label),
-            Paragraph('<b>Yukie Kiyoshi</b>', meta_val_bold)
-        ],
-        [
-            Paragraph('WhatsApp: 0882-4785-4631', meta_val),
-            Paragraph('SKEMA BAYAR:', meta_label),
-            Paragraph('<font color="#0F766E"><b>DP 50% + Pelunasan 50%</b></font>', meta_val)
+            Paragraph('Pengembang Website', party_sub),
+            Paragraph('WhatsApp: 0882-4785-4631', party_sub)
         ]
     ]
-    t_info = Table(info_data, colWidths=[250, 110, 159])
-    t_info.setStyle(TableStyle([
+    t_parties = Table(parties_data, colWidths=[255, 256])
+    t_parties.setStyle(TableStyle([
         ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('TOPPADDING', (0,0), (-1,-1), 1.5),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 1.5),
+        ('TOPPADDING', (0,0), (-1,-1), 1),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 2),
+        ('LEFTPADDING', (0,0), (-1,-1), 0),
+        ('RIGHTPADDING', (0,0), (-1,-1), 0),
     ]))
-    story.append(t_info)
-    story.append(Spacer(1, 10))
+    story.append(t_parties)
+    story.append(Spacer(1, 16))
 
-    # 3. Items Table
-    items_data = [
+    # 3. RINCIAN BIAYA
+    story.append(Paragraph('RINCIAN BIAYA', section_heading))
+    cost_data = [
         [
             Paragraph('No', th_center),
-            Paragraph('Deskripsi Layanan &amp; Rincian Spesifikasi', th_style),
-            Paragraph('Qty', th_center),
-            Paragraph('Harga Satuan', th_right),
-            Paragraph('Subtotal', th_right)
+            Paragraph('Deskripsi Pekerjaan / Item', th_left),
+            Paragraph('Biaya', th_right)
         ],
         [
-            Paragraph('1', tb_center),
+            Paragraph('1', td_center),
             Paragraph(
-                '<b>Pengembangan Platform Website Simulasi Tryout SSE UMPTKIN 2026</b><br/>'
-                '<font color="#475569">'
-                '• Engine Simulasi Ujian Mandiri &amp; VIP (SSE UMPTKIN resmi, 4 subtes lengkap)<br/>'
-                '• Countdown timer 120 menit real-time &amp; palet nomor soal interaktif (A-E)<br/>'
-                '• Player audio listening untuk subtes percakapan Bahasa Arab &amp; Inggris<br/>'
-                '• Skoring otomatis (0-100), grafik akurasi per subtes &amp; pembahasan lengkap<br/>'
-                '• Katalog program Bimbel tatap muka daring (Zoom) &amp; E-Book terpadu<br/>'
-                '• Sistem transaksi QRIS, Rekening BRI &amp; DANA + Generator konfirmasi WA<br/>'
-                '• Direktori akses Grup Komunitas Belajar WhatsApp (Rp 0)<br/>'
-                '• Laman interaktif Promosi Akbar (PromoPage) dengan tab filter kategori<br/>'
-                '• Panel Administrator Terproteksi (Kelola bank soal, paket ujian &amp; rekap nilai)<br/>'
-                '• Pemisahan akses penuh antara Web Peserta dan Web Pengelola/Admin<br/>'
-                '• Kapasitas serentak 10.000–50.000+ peserta &amp; Bebas biaya langganan bulanan (Lifetime)'
-                '</font>',
-                tb_desc
+                '<b>Jasa Pembuatan Website</b><br/>'
+                '<font color="#64748B" size="7.5">Pengembangan Website Tryout UMPTKIN 2027 (akses online &amp; source code)</font>',
+                td_text
             ),
-            Paragraph('1 Paket', tb_center),
-            Paragraph('Rp 1.000.000', tb_right),
-            Paragraph('<b>Rp 1.000.000</b>', tb_right_bold)
+            Paragraph('Rp1.000.000', td_right)
         ],
         [
-            Paragraph('2', tb_center),
+            Paragraph('2', td_center),
             Paragraph(
-                '<b>Registrasi &amp; Setup Custom Domain Resmi (.com) 1 Tahun Penuh</b><br/>'
-                '<font color="#475569">'
-                '• Pendaftaran nama domain resmi pilihan (contoh: <i>tryoutumptkin.com</i> / <i>infoumptkin.com</i>)<br/>'
-                '• Konfigurasi DNS Cloud &amp; Pemasangan Sertifikat Keamanan SSL Resmi (HTTPS 100% Aman)'
-                '</font>',
-                tb_desc
+                '<b>Pengadaan Domain</b><br/>'
+                '<font color="#64748B" size="7.5">Registrasi dan konfigurasi domain website</font>',
+                td_text
             ),
-            Paragraph('1 Domain', tb_center),
-            Paragraph('Rp 200.000', tb_right),
-            Paragraph('<b>Rp 200.000</b>', tb_right_bold)
+            Paragraph('Rp200.000', td_right)
         ],
-        # Total Row
         [
-            Paragraph('', tb_center),
-            Paragraph('<b>TOTAL KESELURUHAN PROYEK</b>', total_label),
-            Paragraph('', tb_center),
-            Paragraph('', tb_center),
-            Paragraph('<b>Rp 1.200.000</b>', total_val)
+            Paragraph('', td_center),
+            Paragraph('TOTAL BIAYA', total_lbl),
+            Paragraph('Rp1.200.000', total_amt)
         ]
     ]
-
-    t_items = Table(items_data, colWidths=[24, 275, 50, 85, 85])
-    t_items.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0F766E')),
-        ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('VALIGN', (0,3), (-1,3), 'MIDDLE'),
-        ('GRID', (0,0), (-1,2), 0.5, colors.HexColor('#CBD5E1')),
-        ('LINEBELOW', (0,3), (-1,3), 1.5, colors.HexColor('#0D9488')),
-        ('LINEABOVE', (0,3), (-1,3), 1, colors.HexColor('#0D9488')),
-        ('BACKGROUND', (0,3), (-1,3), colors.HexColor('#F0FDFA')),
-        ('TOPPADDING', (0,0), (-1,-1), 4),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
-        ('LEFTPADDING', (0,0), (-1,-1), 5),
-        ('RIGHTPADDING', (0,0), (-1,-1), 5),
-    ]))
-    story.append(t_items)
-    story.append(Spacer(1, 10))
-
-    # 4. TABEL SKEMA PEMBAYARAN TERMIN (DP & PELUNASAN)
-    term_title = ParagraphStyle(
-        'TermTitle',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=8.5,
-        leading=11.5,
-        textColor=colors.HexColor('#0F766E')
-    )
-
-    story.append(Paragraph('<b>Rincian Jadwal Pembayaran Bertahap (Termin):</b>', term_title))
-    story.append(Spacer(1, 4))
-
-    term_data = [
-        [
-            Paragraph('Termin', th_center),
-            Paragraph('Keterangan Tahapan', th_style),
-            Paragraph('Tanggal Bayar', th_center),
-            Paragraph('Persentase', th_center),
-            Paragraph('Nominal Pembayaran', th_right)
-        ],
-        [
-            Paragraph('<b>Termin 1</b>', tb_center),
-            Paragraph('<b>Down Payment (DP 50%)</b> — Registrasi domain .com &amp; setup server', tb_desc),
-            Paragraph('<b>1 Desember 2026</b>', tb_center),
-            Paragraph('50%', tb_center),
-            Paragraph('<b>Rp 600.000</b>', tb_right_bold)
-        ],
-        [
-            Paragraph('<b>Termin 2</b>', tb_center),
-            Paragraph('<b>Pelunasan (50%)</b> — Penyerahan hak akses admin &amp; panduan pengoperasian', tb_desc),
-            Paragraph('<b>3 Desember 2026</b>', tb_center),
-            Paragraph('50%', tb_center),
-            Paragraph('<b>Rp 600.000</b>', tb_right_bold)
-        ]
-    ]
-
-    t_term = Table(term_data, colWidths=[50, 235, 90, 60, 84])
-    t_term.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0F766E')),
+    t_cost = Table(cost_data, colWidths=[34, 357, 120])
+    t_cost.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), accent),
+        ('BACKGROUND', (0,1), (-1,1), colors.white),
+        ('BACKGROUND', (0,2), (-1,2), surface),
+        ('BACKGROUND', (0,3), (-1,3), accent_soft),
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#CBD5E1')),
-        ('BACKGROUND', (0,1), (-1,1), colors.HexColor('#FFFBEB')),
-        ('BACKGROUND', (0,2), (-1,2), colors.HexColor('#F0FDF4')),
-        ('TOPPADDING', (0,0), (-1,-1), 4),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
-        ('LEFTPADDING', (0,0), (-1,-1), 5),
-        ('RIGHTPADDING', (0,0), (-1,-1), 5),
+        ('LINEBELOW', (0,0), (-1,2), 0.5, border_col),
+        ('LINEABOVE', (0,3), (-1,3), 1, accent),
+        ('LINEBELOW', (0,3), (-1,3), 1.5, accent),
+        ('BOX', (0,0), (-1,2), 0.5, border_col),
+        ('TOPPADDING', (0,0), (-1,-1), 8),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 8),
+        ('LEFTPADDING', (0,0), (-1,-1), 8),
+        ('RIGHTPADDING', (0,0), (-1,-1), 8),
     ]))
-    story.append(t_term)
-    story.append(Spacer(1, 10))
+    story.append(t_cost)
+    story.append(Spacer(1, 16))
 
-    # 5. Payment Instructions & Terms Box (BCA 6631276081)
-    payment_box_data = [
+    # 4. SISTEM PEMBAYARAN
+    story.append(Paragraph('SISTEM PEMBAYARAN', section_heading))
+    pay_sched_data = [
+        [
+            Paragraph('Tahap', th_left),
+            Paragraph('Keterangan', th_left),
+            Paragraph('Nominal', th_right)
+        ],
+        [
+            Paragraph('<b>DP 50%</b>', td_bold),
+            Paragraph('Dibayarkan di awal sebelum pengerjaan dimulai', td_text),
+            Paragraph('Rp600.000', td_right)
+        ],
+        [
+            Paragraph('<b>Pelunasan 50%</b>', td_bold),
+            Paragraph('Setelah website selesai (maksimal dalam rentang 2 hari setelah website diserahkan untuk testing)', td_text),
+            Paragraph('Rp600.000', td_right)
+        ]
+    ]
+    t_sched = Table(pay_sched_data, colWidths=[105, 306, 100])
+    t_sched.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), dark_ink),
+        ('BACKGROUND', (0,1), (-1,1), colors.white),
+        ('BACKGROUND', (0,2), (-1,2), surface),
+        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+        ('GRID', (0,0), (-1,-1), 0.5, border_col),
+        ('TOPPADDING', (0,0), (-1,-1), 7),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 7),
+        ('LEFTPADDING', (0,0), (-1,-1), 8),
+        ('RIGHTPADDING', (0,0), (-1,-1), 8),
+    ]))
+    story.append(t_sched)
+    story.append(Spacer(1, 16))
+
+    # 5. KETENTUAN & INFORMASI REKENING PEMBAYARAN
+    bottom_data = [
         [
             Paragraph(
-                '<b>REKENING PEMBAYARAN RESMI:</b><br/>'
-                'Pembayaran ditransfer langsung ke rekening BCA berikut:<br/>'
-                '• <b>Bank:</b> Bank Central Asia (BCA)<br/>'
-                '• <b>Nomor Rekening:</b> <font color="#0F766E" size="9"><b>6631276081</b></font><br/>'
-                '• <b>Atas Nama:</b> <b>Yukie Kiyoshi</b><br/>'
-                '• <b>Konfirmasi:</b> Kirimkan bukti transfer melalui WhatsApp setelah transfer berhasil.',
-                note_body
+                '<b>KETENTUAN PROYEK</b><br/>'
+                '• Estimasi pengerjaan <b>2 hari</b> setelah DP diterima.<br/>'
+                '• Klien mendapatkan waktu <b>2 hari</b> untuk mencoba dan melakukan testing fitur.<br/>'
+                '• Materi dan soal dapat ditambahkan setelah tim klien menyelesaikan penyusunannya.<br/>'
+                '• Termasuk <b>2 kali revisi</b>.<br/>'
+                '• Domain senilai Rp200.000 termasuk dalam rincian biaya.<br/>'
+                '• Hasil akhir berupa website yang dapat diakses secara online beserta source code.',
+                note_style
             ),
             Paragraph(
-                '<b>KETENTUAN &amp; GARANSI LAYANAN:</b><br/>'
-                '• Pendaftaran domain &amp; konfigurasi web dimulai setelah pembayaran DP (1 Des).<br/>'
-                '• Penyerahan akses penuh Panel Admin dilakukan setelah Pelunasan (3 Des).<br/>'
-                '• <b>Garansi &amp; Pendampingan:</b> 30 hari penuh sejak tanggal serah terima.<br/>'
-                '• <i>Terima kasih atas kerja sama dan kepercayaan Kak Lenny Agustin.</i>',
-                note_body
+                '<b>INFORMASI REKENING PEMBAYARAN</b><br/>'
+                'Pembayaran dapat dilakukan melalui transfer ke:<br/><br/>'
+                '• Bank: <b>BCA</b><br/>'
+                '• Nomor Rekening: <font color="#0F766E" size="9.5"><b>6631276081</b></font><br/>'
+                '• Atas Nama: <b>Yukie Kiyoshi</b><br/><br/>'
+                '<font color="#64748B" size="7.5">Mohon mengirimkan bukti transfer setelah pembayaran dilakukan untuk memulai atau menyelesaikan tahap pengerjaan.</font>',
+                note_style
             )
         ]
     ]
-    t_box = Table(payment_box_data, colWidths=[255, 264])
-    t_box.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#F8FAFC')),
-        ('BOX', (0,0), (-1,-1), 0.75, colors.HexColor('#E2E8F0')),
+    t_bottom = Table(bottom_data, colWidths=[286, 225])
+    t_bottom.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,-1), surface),
+        ('BOX', (0,0), (-1,-1), 0.75, border_col),
+        ('LINEBEFORE', (1,0), (1,0), 0.75, border_col),
         ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('TOPPADDING', (0,0), (-1,-1), 7),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 7),
-        ('LEFTPADDING', (0,0), (-1,-1), 7),
-        ('RIGHTPADDING', (0,0), (-1,-1), 7),
+        ('TOPPADDING', (0,0), (-1,-1), 10),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 10),
+        ('LEFTPADDING', (0,0), (-1,-1), 10),
+        ('RIGHTPADDING', (0,0), (-1,-1), 10),
     ]))
-    story.append(t_box)
+    story.append(t_bottom)
 
     doc.build(story)
     shutil.copyfile(pdf_public_path, pdf_workspace_path)
-    print(f'Split payment invoice PDF generated successfully ({os.path.getsize(pdf_public_path)} bytes).')
+    shutil.copyfile(pdf_public_path, pdf_2027_public_path)
+    shutil.copyfile(pdf_public_path, pdf_2027_workspace_path)
+    print(f'Clean invoice PDF generated successfully ({os.path.getsize(pdf_public_path)} bytes).')
 
 if __name__ == '__main__':
     build_invoice()
